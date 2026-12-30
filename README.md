@@ -1,246 +1,128 @@
-# Kino
+# Kino · Public beta
 
-**The agentic workflow platform that lets one person ship a whole sprint.**
-Built for agent-native companies: teams where the humans plan and review,
-and coding agents do the work.
+**Run coding agents in parallel and review their work on one board.**
 
-![A Kino board mid-sprint: three agent runs streaming tool calls, one card waiting for approval before work starts, one finished and asking whether to ship or run a reviewer](assets/releases/board.png)
+Open a Git repository in Kino, describe what you want to build, and split the
+work into tasks. Each task gets its own Git worktree. You can inspect a diff,
+answer a question, or ask for a second review while the other agents keep working.
 
-Kino is a desktop app. Point it at a git repository and it gives you a kanban
-board where every card can be handed to a coding agent (Claude Code, Codex,
-Gemini, Cursor, Copilot, Amp, OpenCode, Droid, CCR, Qwen, or any
-ACP-compatible CLI), each run isolated in its own git worktree, many at
-once. Plan the sprint with an agent, dispatch the cards, let a second agent
-review the work, ship it. Or turn on autopilot and have the sprint run itself
-in dependency order while you sleep.
+[Download the beta](#download) · [Try your first task](#try-your-first-task) · [All releases](https://github.com/LiansTech/kino-releases/releases) · [Give feedback](https://github.com/LiansTech/kino-releases/issues/new/choose)
 
-Free to use. This repo hosts the downloads; the source is not public.
-
-**[Download the latest build →](../../releases/latest)** for macOS (Apple
-Silicon and Intel), Windows and Linux. Builds are unsigned; see
-[First launch](#first-launch-read-this) for the one-time step.
-
-## The workflow
-
-### Plan
-
-Open **Plan sprint**, describe the sprint to a planner agent, and watch the
-task list build as you talk: each task gets a body, a reasoning effort, a
-model hint, and its dependencies. When the planner needs a call from you it
-asks, with a recommended option. Submit publishes the whole plan in one
-transaction and lands you on the **order graph**, laid out in waves. Wave 0
-is ready now, and everything behind it is blocked until its predecessors
-land.
-
-![The order graph right after planning: twelve tasks in four waves, five ready to dispatch, dependency edges drawn between the cards](assets/releases/order-graph.png)
-
-### Dispatch
-
-Click Dispatch on a card (or select several). Kino creates a worktree off
-your target branch, launches the agent CLI against it, and streams every tool
-call into the card's thread. Model and reasoning effort come from the card's
-labels; elapsed time, tokens and cost tick up in the run panel against the
-per-run budget.
-
-![A running card's thread: the agent's Read and Bash calls streaming in, with model, elapsed time and cost in the run panel on the right](assets/releases/run-thread.png)
-
-When the agent needs a decision, the run pauses and the options appear on
-the card itself. Click one and it continues. Create a card with **Spec
-first** and the same gate holds it before any work starts: approve as
-written, refine the spec, or investigate the codebase first.
-
-### Review
-
-A finished run doesn't move to Done on its own. The card asks: **Ship**, or
-**Run reviewer**. A reviewer run, always on a different model tier than the
-author, reads the diff and files findings against the card. **Fix with
-agent** dispatches a fix run stamped with those findings; findings whose
-lines the fix rewrote are closed automatically, the rest get a cheap
-verification pass. Turn on auto-review and every completed run gets this
-without a click.
-
-<p align="center"><img src="assets/releases/card-review-gate.png" width="440" alt="A card whose run just finished: the diff stat and CI status in the footer, and a prompt asking whether to ship or run a reviewer"></p>
-
-### Ship
-
-Promote the worktree as a commit on your branch, open a draft PR, or
-**Merge**: push, un-draft, merge with the repo's own merge method, and
-fast-forward your local branch. Branch preview starts the worktree's dev
-server for a look first. PR and CI status sit on the card while you wait.
-
-![A board with eight agents running at once: the card in Review shows its diff stat and CI status while a reviewer reads it, and the cards in Done carry their PR pills](assets/releases/board-shipping.png)
-
-### Autopilot (beta)
-
-Pick a sprint, how many cards run in parallel, how many fix rounds each gets,
-and a landing mode, then walk away. The session dispatches ready cards as
-their blockers close, runs the review → fix loop on each, auto-answers
-decisions that have a single recommended option, and lands the card: either
-open PRs stacked on unmerged predecessors, or **merge when checks are
-green**, which pushes, polls CI and merges. Anything that can't be landed
-cleanly is held for you rather than forced through. A per-session budget
-(Settings → Tweaks) stops it cold.
-
-![The Start an autopilot modal: sprint s19, per-card models, two cards in parallel, up to two fix rounds, landing as open PRs](assets/releases/autopilot-launch.png)
-
-![The board a minute into an autopilot session: cards carrying the AUTOPILOT badge running in parallel, one in review, two already landed in Done](assets/releases/autopilot-board.png)
-
-## Cards are specs, not sticky notes
-
-Every card carries a body an agent can act on: what to do, how to reproduce
-it, how to verify it. The planner writes them that way; the New task modal
-nudges you to. An agent that starts from a card like this doesn't have to
-guess, and a reviewer has something to check against.
-
-![A card's overview tab: repro steps, expected vs actual, and a verification checklist, with the live run's model, elapsed time and cost in the side panel](assets/releases/task-spec.png)
-
-## Everything else on the board
-
-- **Local or GitHub issues.** Default is a local SQLite board in `.kino/`.
-  Switch to GitHub mode to drive the repo's real issues; column moves become
-  `status:*` label edits.
-- **Sentry import.** Pull error groups onto the board for triage; one click
-  hands one to an agent.
-- **11 agent CLIs**, chosen per dispatch, each reusing its own login.
-  Models-by-action settings pick which tier does work, review, and
-  verification.
-- **Containment.** Every tool call is checked against the worktree root;
-  edits outside it are logged or pause the run for your decision.
-- **Cost budgets** per run and per autopilot session. A run that crosses
-  its cap is stopped.
-- **MCP server.** `kino-mcp-server` exposes the board over Model Context
-  Protocol, so Cursor, Claude Desktop, or the Claude Code CLI can read and
-  write cards.
-- **Chat rail.** Talk to an agent about the board itself (plan, split,
-  archive, open a PR for a card) with personas you define.
-- **Notifications.** An in-app toast when a Kino window is focused, an OS
-  notification when it isn't, for run outcomes, decisions, PRs, updates,
-  and usage warnings.
+![Kino board showing three agents at work, a task waiting for approval and a finished change ready for review](assets/releases/board.png)
 
 ## Download
 
-Latest build: **[releases/latest](../../releases/latest)**
+**[Kino 1.4.0-beta.8](https://github.com/LiansTech/kino-releases/releases/tag/v1.4.0-beta.8)** is free to download and use. Your coding agent's usual usage limits and charges apply.
 
-| Platform            | File                                |
-| ------------------- | ----------------------------------- |
-| macOS Apple Silicon | `kino-<version>-mac-arm64.dmg`      |
-| macOS Intel         | `kino-<version>-mac-x64.dmg`        |
-| Windows x64         | `kino-<version>-win-x64.exe`        |
-| Linux x64           | `kino-<version>-linux-x64.AppImage` |
-| Linux x64           | `kino-<version>-linux-x64.tar.xz`   |
+| Platform | Download |
+| --- | --- |
+| macOS · Apple silicon | [Download DMG](https://github.com/LiansTech/kino-releases/releases/download/v1.4.0-beta.8/kino-1.4.0-beta.8-mac-arm64.dmg) |
+| macOS · Intel | [Download DMG](https://github.com/LiansTech/kino-releases/releases/download/v1.4.0-beta.8/kino-1.4.0-beta.8-mac-x64.dmg) |
+| Windows · x64 | [Download installer](https://github.com/LiansTech/kino-releases/releases/download/v1.4.0-beta.8/kino-1.4.0-beta.8-win-x64.exe) |
+| Linux · x64 | [Download AppImage](https://github.com/LiansTech/kino-releases/releases/download/v1.4.0-beta.8/kino-1.4.0-beta.8-linux-x64.AppImage) or [tar.xz archive](https://github.com/LiansTech/kino-releases/releases/download/v1.4.0-beta.8/kino-1.4.0-beta.8-linux-x64.tar.xz) |
 
-## First launch: read this
+The macOS and Windows builds are unsigned. Your operating system may warn you
+or block installation. Only install a build if you trust its source.
 
-Builds are **not code-signed** (certificates are a recurring cost this project
-does not carry yet). Your OS will object the first time, once:
+- **macOS** — Open the DMG and drag Kino to Applications. Check **Apple menu → About This Mac** if you're unsure which build to use. If Kino is blocked, see [Apple's guidance](https://support.apple.com/en-us/102445).
+- **Windows** — Open the downloaded `.exe` and follow the installer.
+- **Linux** — Mark the AppImage as executable and open it, or extract the archive and run `./kino` from the extracted folder.
 
-### macOS
+## Try your first task
 
-Drag `Kino.app` to `/Applications`, then:
+You'll need Git and a coding agent you can run from your terminal.
+Sign in to **Claude Code** (`claude`), **Codex** (`codex`), or another supported
+agent before you open Kino. You can use a local board without a GitHub account.
 
-- **macOS 15 and newer:** you'll see _"Kino is damaged and can't be opened.
-  You should move it to the Trash."_ It is not damaged; that is the wording
-  macOS uses for unsigned apps now, and right-click → Open does **not** get
-  past it. Clear the quarantine flag:
+<details>
+<summary>Other supported agents</summary>
 
-  ```sh
-  xattr -dr com.apple.quarantine "/Applications/Kino.app"
-  ```
+Kino also works with Gemini CLI, Cursor CLI, GitHub Copilot CLI, Amp, OpenCode,
+Droid, CCR, Qwen Code and agents that support the Agent Client Protocol (ACP).
+If Kino can't find your agent, check that its command is on your `PATH`.
 
-  Then open it normally.
+</details>
 
-- **macOS 14 and older:** you'll see _"Apple cannot check it for malicious
-  software."_ Right-click the app, choose **Open**, then **Open** again.
+1. Open a small, trusted Git repository with at least one commit. Kino stores the local board, settings and worktrees in `.kino/`. Keep that folder out of Git.
+2. Choose **New task**. For a project with a test suite, try this prompt.
 
-### Windows
+   > Find the command that runs the tests. Run it and add a short “Running tests” section to the README. Change only the README. If the tests fail, report the failure and leave the code alone.
 
-SmartScreen shows _"Windows protected your PC."_ Click **More info** →
-**Run anyway**.
+3. Pick your agent and choose **Create & dispatch**. Open the card to follow the commands, see the results and answer questions.
+4. Check the diff against the command the agent ran. Choose **Run reviewer** for a second opinion. If the reviewer finds a problem, use **Fix with agent** to address it.
+5. For a local task, choose **Ship…**, check the target branch and select **Merge** when ready. With GitHub connected, you can choose **Open PR** to share the change for review.
 
-### Linux
+<details>
+<summary>See setup, a task and a live run</summary>
 
-AppImage: `chmod +x kino-<version>-linux-x64.AppImage` and run it.
-Tarball: extract anywhere and run `./kino`.
+![Kino setup checklist showing where to connect an agent](assets/releases/setup-checklist.png)
 
-You only go through this once per machine.
+![Task with reproduction steps and a verification checklist](assets/releases/task-spec.png)
 
-## What you need
+![Run thread showing the agent's commands, elapsed time and usage](assets/releases/run-thread.png)
 
-Kino doesn't sign you in to anything. It calls the agent CLIs already on
-your `PATH`, reusing whatever auth they have. Install **at least one**:
+</details>
 
-| Agent              | CLI            | Sign in                 |
-| ------------------ | -------------- | ----------------------- |
-| Claude Code        | `claude`       | `claude /login`         |
-| Codex              | `codex`        | `codex login`           |
-| Gemini             | `gemini`       | `gemini auth`           |
-| Cursor CLI         | `cursor-agent` | `cursor-agent login`    |
-| GitHub Copilot CLI | `gh-copilot`   | `gh auth login`         |
-| Amp                | `amp`          | `amp login`             |
-| OpenCode           | `opencode`     | `opencode auth`         |
-| Droid              | `droid`        | `droid auth`            |
-| CCR                | `ccr`          | reuses Claude Code auth |
-| Qwen Code          | `qwen`         | `qwen auth`             |
+## Run a sprint in parallel
 
-You'll also want **git**. Add `gh` + `gh auth login` if you want Kino to
-drive real GitHub Issues, open PRs, or merge for you.
+Use **Plan sprint** to describe a larger change. The planner proposes tasks
+and their dependencies. Check the order graph before starting. For example,
+one agent can update the help page while another builds a new API endpoint.
+A third task that tests the endpoint can wait until the API is ready.
 
-## First run
+![Order graph showing which tasks can start together and which depend on earlier changes](assets/releases/order-graph.png)
 
-Pick any folder containing a git repository. Kino creates a `.kino/`
-directory inside it (SQLite database, config, per-run worktrees) and drops
-you on the board. Nothing is written outside that directory.
+Start **Autopilot** to pick up ready tasks as agents become available.
+Set the parallel task limit, the number of review and fix rounds, and how
+changes land. Choose **Open PRs** if you want to review each pull request
+yourself. **Merge when checks are green** lets Kino merge automatically.
 
-A fresh install opens on a short setup checklist. Only the first step, an
-agent CLI on your `PATH`, gates the board. Everything else can wait and
-lives in Settings.
+<details>
+<summary>See Autopilot, review and shipping</summary>
 
-<p align="center"><img src="assets/releases/setup-checklist.png" width="620" alt="The Set up Kino checklist: connect an agent CLI (required), default model, GitHub, house rules, chat personas, skills. Each ticks off as it is configured"></p>
+![Autopilot settings for parallel tasks, fix rounds and pull requests](assets/releases/autopilot-launch.png)
 
-Your data is local. There is no account and no server.
+![Autopilot running several tasks while another is in review](assets/releases/autopilot-board.png)
 
-## Updating
+![A completed run with options to ship or request a review](assets/releases/card-review-gate.png)
 
-Kino checks for updates automatically and lets you know two ways: a toast
-in the app, and a **Check for updates** entry in the account menu
-(bottom-left).
+![Board showing pull requests on completed tasks](assets/releases/board-shipping.png)
 
-- **macOS (signed), Windows, Linux AppImage:** the update downloads in
-  the background and installs the next time you quit. The toast says
-  "Update ready"; click it (or the account menu entry) to restart now.
-- **macOS (unsigned), Linux tar.xz:** the app can see a new version but
-  can't install it in place. The toast says "Update available"; click it
-  to open this releases page and download the new build the same way you
-  got this one.
+</details>
 
-You can also watch this repo (**Watch → Custom → Releases**) to hear
-about new versions as they're published.
+## What's coming next
 
-## What keeps agents in their lane
+The features below are in development. The downloads and screenshots above
+show **1.4.0-beta.8**.
 
-Agents write and delete files in the repositories you point them at, and
-spawn processes on your machine. Kino puts fences around that:
+- **Goals** let you start with an outcome, edit the proposed tasks and see which ones can run together.
+- **Flows** let you choose what happens to each task. For example, run tests and a code review in parallel, then pause for your approval before merging.
 
-- Every run works in its own git worktree, never your checkout.
-- A pre-push hook in every worktree stops agents pushing on their own.
-- Containment mode watches for edits outside the worktree.
-- Cost budgets stop runaway runs and sessions.
-- Landing on a real branch (commit, PR, or merge) is always an explicit
-  click, or an autopilot landing mode you chose when you started the
-  session.
+## Permissions and costs
 
-Even so: **review what an agent produces before you promote it, and keep
-backups.**
+A Git worktree keeps each task's changes separate. It doesn't sandbox the
+agent. Depending on its permissions, an agent can read files, run commands
+on your computer and send code to its provider. Start with a repository
+that contains no secrets. Review changes before merging.
 
-## Reporting a problem
+Kino uses your existing agent credentials. Set a budget for individual runs
+and Autopilot sessions in **Settings → Tweaks**. For GitHub issues and pull requests,
+install the GitHub CLI and run `gh auth login`.
 
-Choose **Feedback** in Kino's account menu, or open
-[a new issue](https://github.com/LiansTech/kino-releases/issues/new/choose) on this
-repo. Pick **Bug report** or **Feature request** and complete the form. Kino
-prefills its version when you open Feedback from the app.
+## Updates and feedback
+
+Choose **Check for updates** in Kino's account menu or visit
+[all releases](https://github.com/LiansTech/kino-releases/releases).
+To get a notification for each beta, select **Watch → Custom → Releases**
+on this repository.
+
+Choose **Feedback** in Kino or [report a bug or request a feature](https://github.com/LiansTech/kino-releases/issues/new/choose).
+For bugs, include your Kino version, operating system, agent and steps to
+reproduce the problem. Reports are public. Remove secrets and private code
+from logs and screenshots before posting.
 
 ## License
 
-Proprietary. Copyright © 2026 LiansTech. All rights reserved. Free to download
-and use; not open-source, and not redistributable. Bundled third-party
-open-source components keep their own licenses.
+Copyright © 2026 LiansTech. All rights reserved. Kino is proprietary and
+free to download and use. Redistribution is prohibited. Bundled open-source
+components retain their own licenses.
